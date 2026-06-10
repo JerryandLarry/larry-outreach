@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Larry's Podcast Outreach System</title>
+<style>
+:root{
+  --navy:#1a2744;--gold:#c8932a;--gold-light:#f0d080;--cream:#faf7f0;
+  --white:#fff;--green:#2d7a4f;--green-light:#e8f5ee;--red:#b84040;
+  --red-light:#fdeaea;--blue-light:#eef2fb;--gray:#6b7280;--border:#e2d9c8;
+  --text:#1a2744;--purple:#4a235a;--purple-light:#f0eaf5;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Arial,sans-serif;background:var(--cream);color:var(--text);font-size:13px;}
+
+/* HEADER */
+header{background:var(--navy);padding:22px 36px 16px;border-bottom:4px solid var(--gold);}
+header h1{font-size:1.5rem;color:#fff;font-family:Georgia,serif;letter-spacing:.02em;}
+header p{color:var(--gold-light);font-size:.8rem;margin-top:3px;}
+
+/* NAV TABS */
+nav{background:var(--navy);padding:0 36px;display:flex;gap:2px;}
+nav button{background:none;border:none;color:#8899bb;cursor:pointer;padding:10px 20px;
+  font-family:Arial,sans-serif;font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;
+  border-bottom:3px solid transparent;transition:all .2s;display:flex;align-items:center;gap:6px;}
+nav button:hover{color:var(--gold-light);}
+nav button.active{color:var(--gold);border-bottom-color:var(--gold);}
+
+/* SECTIONS */
+section{display:none;padding:28px 36px;}
+section.active{display:block;}
+
+/* ===== TRACKER ===== */
+.tracker-top{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center;}
+.tracker-top input,.tracker-top select{padding:7px 11px;border:1px solid var(--border);
+  border-radius:4px;font-size:.8rem;background:#fff;}
+.tracker-top input{flex:1;min-width:180px;}
+.tcount{color:var(--gray);font-size:.78rem;margin-left:auto;}
+.btn{background:var(--navy);color:#fff;border:none;padding:7px 16px;border-radius:4px;
+  cursor:pointer;font-size:.78rem;letter-spacing:.04em;display:inline-flex;align-items:center;gap:5px;}
+.btn:hover{background:#253a6a;}
+.btn-gold{background:var(--gold);}.btn-gold:hover{background:#a87820;}
+.btn-red{background:var(--red);}.btn-red:hover{background:#922020;}
+.btn-sm{padding:4px 10px;font-size:.72rem;}
+
+table{width:100%;border-collapse:collapse;font-size:.78rem;}
+.table-wrap{overflow-x:auto;}
+thead th{background:var(--navy);color:#fff;padding:9px 10px;text-align:left;
+  font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;}
+tbody tr{border-bottom:1px solid var(--border);}
+tbody tr:hover{background:var(--blue-light);}
+tbody td{padding:8px 10px;vertical-align:top;line-height:1.45;}
+
+.tier-badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:.67rem;font-weight:700;white-space:nowrap;}
+.t1{background:#fff3cd;color:#856404;}.t2{background:#d1ecf1;color:#0c5460;}
+.t3{background:#f8d7da;color:#721c24;}.t4{background:#d4edda;color:#155724;}
+.t5{background:#e2d9f3;color:#4a235a;}
+.status-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.67rem;font-weight:700;white-space:nowrap;}
+.s-ready{background:var(--green-light);color:var(--green);}
+.s-contacted{background:#fff3cd;color:#856404;}
+.s-fu1{background:#ffe0b2;color:#7a3d00;}
+.s-fu2{background:#ffccbc;color:#6a2300;}
+.s-fu3{background:#ffd6d6;color:#7a1010;}
+.s-replied{background:#e3f2fd;color:#0d47a1;}
+.s-booked{background:var(--green);color:#fff;}
+.s-notint{background:#eee;color:#666;}
+.pname{font-weight:700;color:var(--navy);font-size:.8rem;}
+.phost{color:var(--gray);font-size:.73rem;}
+.pemail{color:#1d4ed8;font-size:.73rem;word-break:break-all;}
+.pangle{color:#444;font-size:.73rem;max-width:150px;}
+.pep{color:#555;font-size:.71rem;max-width:160px;font-style:italic;}
+.pnote{color:var(--gray);font-size:.71rem;max-width:150px;}
+a.weblink{color:var(--gold);font-size:.71rem;text-decoration:none;}
+a.weblink:hover{text-decoration:underline;}
+.ct-direct{color:var(--green);font-weight:700;font-size:.68rem;}
+.ct-form{color:var(--purple);font-weight:700;font-size:.68rem;}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;}
+.modal-bg.open{display:flex;}
+.modal{background:#fff;border-radius:10px;padding:28px;width:620px;max-width:96vw;max-height:92vh;overflow-y:auto;
+  box-shadow:0 8px 40px rgba(0,0,0,.25);}
+.modal h2{color:var(--navy);font-size:1rem;margin-bottom:18px;font-family:Georgia,serif;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.frow.full{grid-template-columns:1fr;}
+.fgrp label{display:block;font-size:.72rem;font-weight:700;color:var(--gray);letter-spacing:.06em;
+  text-transform:uppercase;margin-bottom:4px;}
+.fgrp input,.fgrp select,.fgrp textarea{width:100%;padding:7px 10px;border:1px solid var(--border);
+  border-radius:4px;font-size:.8rem;font-family:Arial,sans-serif;}
+.fgrp textarea{resize:vertical;min-height:60px;}
+.modal-actions{display:flex;gap:10px;margin-top:18px;justify-content:flex-end;}
+
+/* ===== EMAIL TEMPLATES ===== */
+.email-layout{display:grid;grid-template-columns:190px 1fr;gap:20px;}
+.email-menu{display:flex;flex-direction:column;gap:4px;}
+.email-menu button{background:#fff;border:1px solid var(--border);border-radius:6px;
+  padding:10px 13px;text-align:left;cursor:pointer;font-size:.78rem;color:var(--text);transition:all .2s;}
+.email-menu button:hover{border-color:var(--gold);}
+.email-menu button.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+.email-menu .day{font-size:.68rem;color:var(--gold);display:block;margin-top:2px;}
+.email-menu button.active .day{color:var(--gold-light);}
+.email-card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:26px;}
+.email-card h3{color:var(--navy);font-size:1rem;margin-bottom:4px;font-family:Georgia,serif;}
+.email-card .sub{color:var(--gray);font-size:.77rem;margin-bottom:18px;}
+.field-lbl{font-size:.7rem;font-weight:700;color:var(--gray);letter-spacing:.07em;
+  text-transform:uppercase;margin-bottom:5px;display:block;}
+.subj-box{background:var(--cream);border:1px solid var(--border);border-radius:5px;
+  padding:9px 13px;font-size:.82rem;color:var(--navy);margin-bottom:14px;}
+.body-box{background:var(--cream);border:1px solid var(--border);border-radius:5px;
+  padding:18px;font-size:.81rem;line-height:1.8;white-space:pre-wrap;color:var(--text);}
+.ph{color:var(--gold);font-weight:700;}
+.copy-row{display:flex;align-items:center;gap:10px;margin-top:12px;}
+.copied{color:var(--green);font-size:.76rem;display:none;}
+
+/* ===== GMASS ===== */
+.gmass-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.gcard{background:#fff;border:1px solid var(--border);border-radius:8px;padding:22px;}
+.gcard h3{color:var(--navy);font-size:.9rem;margin-bottom:12px;border-bottom:2px solid var(--gold);padding-bottom:7px;}
+.gcard p,.gcard li{font-size:.8rem;line-height:1.65;color:#444;}
+.gcard ul{padding-left:16px;margin-top:7px;}
+.gcard li{margin-bottom:5px;}
+.seq-row{display:flex;align-items:center;gap:12px;padding:10px 12px;
+  border:1px solid var(--border);border-radius:6px;margin-bottom:8px;background:var(--cream);}
+.seq-day{background:var(--navy);color:#fff;padding:3px 9px;border-radius:12px;
+  font-size:.69rem;font-weight:700;white-space:nowrap;}
+.seq-info{font-size:.78rem;color:#444;}
+.seq-cond{color:var(--gray);font-size:.7rem;display:block;margin-top:1px;}
+.warn{background:#fff8e1;border:1px solid #f0d080;border-radius:6px;padding:13px;
+  margin-top:14px;font-size:.78rem;color:#6b4c00;}
+.warn strong{display:block;margin-bottom:3px;}
+.step-row{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start;}
+.step-n{background:var(--gold);color:#fff;width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;flex-shrink:0;margin-top:1px;}
+.step-t{font-size:.79rem;color:#444;line-height:1.5;}
+.step-t strong{color:var(--navy);}
+
+/* ===== RESEARCH PROCESS ===== */
+.proc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px;}
+.pcard{background:#fff;border:1px solid var(--border);border-radius:8px;padding:18px;}
+.pnum{font-size:1.8rem;font-weight:700;color:var(--gold);font-family:Georgia;line-height:1;margin-bottom:6px;}
+.ptitle{font-size:.85rem;font-weight:700;color:var(--navy);margin-bottom:5px;}
+.pdesc{font-size:.76rem;color:var(--gray);line-height:1.5;}
+.angle-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.acard{background:#fff;border-left:4px solid var(--gold);
+  border:1px solid var(--border);border-left:4px solid var(--gold);
+  border-radius:0 8px 8px 0;padding:14px;}
+.acard h4{color:var(--navy);font-size:.84rem;margin-bottom:5px;}
+.acard p{font-size:.76rem;color:var(--gray);line-height:1.5;}
+
+.sec-title{font-size:1.1rem;color:var(--navy);margin-bottom:5px;font-family:Georgia,serif;}
+.sec-sub{font-size:.8rem;color:var(--gray);margin-bottom:20px;}
+
+@media(max-width:720px){
+  section{padding:18px 14px;}nav{padding:0 14px;}header{padding:18px 14px;}
+  .email-layout{grid-template-columns:1fr;}
+  .gmass-grid{grid-template-columns:1fr;}
+  .angle-grid{grid-template-columns:1fr;}
+  .frow{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Larry's Podcast Outreach System</h1>
+  <p>Biblical Stewardship · Debt Elimination · Financial Discipleship · Generosity</p>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('tracker',this)">📋 Podcast Tracker</button>
+  <button onclick="showTab('emails',this)">✉️ Email Templates</button>
+  <button onclick="showTab('gmass',this)">⚙️ GMass Setup</button>
+  <button onclick="showTab('process',this)">🔍 Research Process</button>
+</nav>
+
+<!-- ===== TRACKER ===== -->
+<section id="tracker" class="active">
+  <h2 class="sec-title">Podcast Tracker</h2>
+  <p class="sec-sub">100 Verified Leads · All Ready for Outreach · Click any row to edit</p>
+
+  <div class="tracker-top">
+    <input type="text" id="srch" placeholder="🔍 Search podcast, host, email, angle…" oninput="renderTable()">
+    <select id="tf" onchange="renderTable()">
+      <option value="">All Tiers</option>
+      <option>Tier 1</option><option>Tier 2</option><option>Tier 3</option>
+      <option>Tier 4</option><option>Tier 5</option>
+    </select>
+    <select id="sf" onchange="renderTable()">
+      <option value="">All Statuses</option>
+      <option>Ready for Outreach</option><option>Contacted</option>
+      <option>Follow-Up 1</option><option>Follow-Up 2</option><option>Follow-Up 3</option>
+      <option>Replied</option><option>Booked</option><option>Not Interested</option>
+    </select>
+    <span class="tcount" id="cnt"></span>
+    <button class="btn btn-gold" onclick="openAdd()">＋ Add Lead</button>
+  </div>
+
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th><th>Podcast</th><th>Tier</th><th>Host(s)</th>
+        <th>Email / Contact</th><th>Website</th><th>Angle</th>
+        <th>Episode Reference</th><th>Status</th><th>Notes</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="tb"></tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ===== EMAILS ===== -->
+<section id="emails">
+  <h2 class="sec-title">Email Templates</h2>
+  <p class="sec-sub">Personalized 4-email sequence — always fill in episode reference before sending</p>
+  <div class="email-layout">
+    <div class="email-menu" id="emenu">
+      <button class="active" onclick="showEmail('initial',this)">
+        Initial Pitch<span class="day">Day 0</span></button>
+      <button onclick="showEmail('fu1',this)">
+        Follow-Up #1<span class="day">Day 3 · No Reply</span></button>
+      <button onclick="showEmail('fu2',this)">
+        Follow-Up #2<span class="day">Day 5 · No Reply</span></button>
+      <button onclick="showEmail('fu3',this)">
+        Follow-Up #3<span class="day">Day 7 · Close Loop</span></button>
+    </div>
+    <div class="email-card" id="ecard"></div>
+  </div>
+</section>
+
+<!-- ===== GMASS ===== -->
+<section id="gmass">
+  <h2 class="sec-title">GMass Campaign Setup</h2>
+  <p class="sec-sub">Step-by-step guide to configure your personalized outreach campaigns</p>
+  <div class="gmass-grid">
+    <div class="gcard">
+      <h3>Campaign Sequence</h3>
+      <div class="seq-row"><span class="seq-day">Day 0</span>
+        <div class="seq-info"><strong>Initial Email</strong>
+          <span class="seq-cond">Send personalized pitch with specific episode reference</span></div></div>
+      <div class="seq-row"><span class="seq-day">Day 3</span>
+        <div class="seq-info"><strong>Follow-Up #1</strong>
+          <span class="seq-cond">Trigger: No Reply · Reminder + audience alignment</span></div></div>
+      <div class="seq-row"><span class="seq-day">Day 5</span>
+        <div class="seq-info"><strong>Follow-Up #2</strong>
+          <span class="seq-cond">Trigger: No Reply · Add value, new episode reference</span></div></div>
+      <div class="seq-row"><span class="seq-day">Day 7</span>
+        <div class="seq-info"><strong>Follow-Up #3</strong>
+          <span class="seq-cond">Trigger: No Reply · Graceful close, no pressure</span></div></div>
+      <div class="warn"><strong>⚠️ Critical Rule</strong>
+        Set "Stop on Reply" = ON for every follow-up. The moment someone replies, GMass must stop all further follow-ups automatically.</div>
+    </div>
+    <div class="gcard">
+      <h3>GMass Setup Steps</h3>
+      <div class="step-row"><div class="step-n">1</div><div class="step-t"><strong>Prepare Google Sheet</strong> — columns: FirstName, PodcastName, HostName, EpisodeTitle, EpisodeTopic, KeyTakeaway, Email, Angle</div></div>
+      <div class="step-row"><div class="step-n">2</div><div class="step-t"><strong>Connect Sheet to GMass</strong> — open Gmail → GMass icon → "Connect a Google Sheet"</div></div>
+      <div class="step-row"><div class="step-n">3</div><div class="step-t"><strong>Write Initial Email</strong> — use {FirstName}, {PodcastName}, {EpisodeTitle}, {KeyTakeaway} as merge tags</div></div>
+      <div class="step-row"><div class="step-n">4</div><div class="step-t"><strong>Add Follow-Ups</strong> — GMass settings → "Follow-up emails" → Day 3, 5, 7 · Set each to "No Reply" trigger only</div></div>
+      <div class="step-row"><div class="step-n">5</div><div class="step-t"><strong>Set sending limits</strong> — max 20–30 emails/day to protect deliverability</div></div>
+      <div class="step-row"><div class="step-n">6</div><div class="step-t"><strong>Track opens & replies</strong> — update Tracker status daily. Move contacts to correct stage manually.</div></div>
+    </div>
+    <div class="gcard">
+      <h3>Personalization Checklist</h3>
+      <ul>
+        <li>✅ Visit podcast website — confirm it's active</li>
+        <li>✅ Listen to at least 1 episode — note title, topic, guest, key takeaway</li>
+        <li>✅ Fill in ALL merge fields — no blank {variables} ever</li>
+        <li>✅ Write a custom 1-sentence observation per podcast</li>
+        <li>✅ Verify email is deliverable before sending</li>
+        <li>✅ Confirm host name spelling matches their branding</li>
+        <li>✅ Match angle to the actual audience — no generic pitch</li>
+        <li>✅ Subject line references the specific podcast name</li>
+      </ul>
+    </div>
+    <div class="gcard">
+      <h3>Status Update Rules</h3>
+      <ul>
+        <li><strong>After Day 0 send</strong> → Status: "Contacted"</li>
+        <li><strong>After Day 3 send</strong> → Status: "Follow-Up 1"</li>
+        <li><strong>After Day 5 send</strong> → Status: "Follow-Up 2"</li>
+        <li><strong>After Day 7 send</strong> → Status: "Follow-Up 3"</li>
+        <li><strong>They reply</strong> → Status: "Replied" · Pause GMass immediately</li>
+        <li><strong>They say no</strong> → Status: "Not Interested" · Note the reason</li>
+        <li><strong>Call booked</strong> → Status: "Booked" 🎉 · Notify Larry</li>
+        <li><strong>No reply after Day 7</strong> → Archive, revisit in 60 days</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== RESEARCH PROCESS ===== -->
+<section id="process">
+  <h2 class="sec-title">Research Process</h2>
+  <p class="sec-sub">Follow every step for every new podcast. Quality over quantity — always.</p>
+  <div class="proc-grid">
+    <div class="pcard"><div class="pnum">01</div><div class="ptitle">Visit Website</div>
+      <div class="pdesc">Confirm site is live, podcast is active in 2025–26, content matches Larry's message.</div></div>
+    <div class="pcard"><div class="pnum">02</div><div class="ptitle">Find Host & Producer</div>
+      <div class="pdesc">Get exact names. Check LinkedIn. Confirm who books guests — is it the host or a producer?</div></div>
+    <div class="pcard"><div class="pnum">03</div><div class="ptitle">Find Email</div>
+      <div class="pdesc">Check Contact page, show notes, LinkedIn, RSS feed. Never guess. Only verified emails go in.</div></div>
+    <div class="pcard"><div class="pnum">04</div><div class="ptitle">Listen to Episode</div>
+      <div class="pdesc">Minimum 1 episode. Document: title, guest, topic, key takeaway, audience type.</div></div>
+    <div class="pcard"><div class="pnum">05</div><div class="ptitle">Determine Angle</div>
+      <div class="pdesc">Answer honestly: why is Larry valuable to THEIR specific audience right now?</div></div>
+    <div class="pcard"><div class="pnum">06</div><div class="ptitle">Update Tracker</div>
+      <div class="pdesc">Fill every field. Set status to "Ready for Outreach." Never leave fields blank.</div></div>
+  </div>
+  <h3 style="color:var(--navy);margin-bottom:12px;font-family:Georgia,serif;font-size:.95rem;">Outreach Angles by Podcast Type</h3>
+  <div class="angle-grid">
+    <div class="acard"><h4>Faith & Finance / Stewardology</h4>
+      <p><strong>Angle:</strong> Debt Elimination + Biblical Stewardship<br><strong>Audience:</strong> Christian families seeking practical wisdom to get out of debt and live generously</p></div>
+    <div class="acard"><h4>Faith Driven Investor / Entrepreneur</h4>
+      <p><strong>Angle:</strong> Stewardship Through Investing + Faith + Business<br><strong>Audience:</strong> Faith-driven investors, fund managers, Christian entrepreneurs</p></div>
+    <div class="acard"><h4>More Than Money / SeedTime</h4>
+      <p><strong>Angle:</strong> God's Design for Money + Generosity + Debt Freedom<br><strong>Audience:</strong> Everyday Christians wanting scripture-backed practical financial advice</p></div>
+    <div class="acard"><h4>Pastor / Church Growth</h4>
+      <p><strong>Angle:</strong> Financial Discipleship in the Church + Workshop Opportunities<br><strong>Audience:</strong> Pastors wanting to equip their congregations on stewardship</p></div>
+    <div class="acard"><h4>Christian Business / Entrepreneurship</h4>
+      <p><strong>Angle:</strong> Kingdom Business + Stewardship + Financial Freedom in Business<br><strong>Audience:</strong> Christian business owners, entrepreneurs, marketplace leaders</p></div>
+    <div class="acard"><h4>General Faith / Leadership</h4>
+      <p><strong>Angle:</strong> Stewardship of Resources + Servant Leadership + Biblical Wisdom<br><strong>Audience:</strong> Broad Christian audience seeking to align life with faith</p></div>
+  </div>
+</section>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h2 id="modal-title">Add New Lead</h2>
+    <div class="frow">
+      <div class="fgrp"><label>Podcast Name *</label><input id="f-name" placeholder="e.g. Faith & Finance"></div>
+      <div class="fgrp"><label>Tier *</label>
+        <select id="f-tier">
+          <option value="Tier 1">Tier 1 — Biblical Finance/Stewardship</option>
+          <option value="Tier 2">Tier 2 — Sound Money/Investing</option>
+          <option value="Tier 3">Tier 3 — Christian Business</option>
+          <option value="Tier 4">Tier 4 — Pastor/Church/Ministry</option>
+          <option value="Tier 5">Tier 5 — General Faith/Leadership</option>
+        </select>
+      </div>
+    </div>
+    <div class="frow">
+      <div class="fgrp"><label>Host(s) *</label><input id="f-host" placeholder="e.g. Rob West"></div>
+      <div class="fgrp"><label>Producer / Organization</label><input id="f-producer" placeholder="e.g. FaithFi"></div>
+    </div>
+    <div class="frow">
+      <div class="fgrp"><label>Email / Contact *</label><input id="f-email" placeholder="e.g. support@faithfi.com"></div>
+      <div class="fgrp"><label>Contact Type</label>
+        <select id="f-ct">
+          <option value="direct">✓ Direct Email</option>
+          <option value="form">Form / PodMatch</option>
+        </select>
+      </div>
+    </div>
+    <div class="frow">
+      <div class="fgrp"><label>Website</label><input id="f-web" placeholder="e.g. faithfi.com"></div>
+      <div class="fgrp"><label>LinkedIn</label><input id="f-li" placeholder="e.g. linkedin.com/in/..."></div>
+    </div>
+    <div class="frow full">
+      <div class="fgrp"><label>Angle for Larry *</label>
+        <input id="f-angle" placeholder="e.g. Debt Elimination + Biblical Stewardship"></div>
+    </div>
+    <div class="frow full">
+      <div class="fgrp"><label>Episode to Reference</label>
+        <input id="f-ep" placeholder="e.g. 'Stewardship and Generosity: What the Bible Says About Giving'"></div>
+    </div>
+    <div class="frow">
+      <div class="fgrp"><label>Status</label>
+        <select id="f-status">
+          <option>Ready for Outreach</option><option>Contacted</option>
+          <option>Follow-Up 1</option><option>Follow-Up 2</option><option>Follow-Up 3</option>
+          <option>Replied</option><option>Booked</option><option>Not Interested</option>
+        </select>
+      </div>
+      <div class="fgrp"><label>Next Action Date</label>
+        <input id="f-date" type="date"></div>
+    </div>
+    <div class="frow full">
+      <div class="fgrp"><label>Notes</label>
+        <textarea id="f-notes" placeholder="e.g. Active weekly, 4.9 stars, strong stewardship audience…"></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" style="background:#aaa;" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-gold" onclick="saveLead()">Save Lead</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const DEFAULT_LEADS = [
+// TIER 1 — Biblical Finance / Stewardship (30 leads)
+{id:1,name:"Faith & Finance",tier:"Tier 1",host:"Rob West",producer:"FaithFi",email:"support@faithfi.com",ct:"direct",web:"faithfi.com",li:"",angle:"Debt Elimination + Biblical Stewardship",ep:"'Stewardship & Generosity: What the Bible Says About Giving'",status:"Ready for Outreach",date:"",notes:"Largest Christian finance platform. 2,000+ radio outlets. Rob West is CEO of Kingdom Advisors. Daily show."},
+{id:2,name:"The Stewardology Podcast",tier:"Tier 1",host:"Tim Russell, Drew Gysi, Tyler Rutherford",producer:"Life Financial Group",email:"Contact@StewardologyPodcast.com",ct:"direct",web:"stewardologypodcast.com",li:"",angle:"Theology of Biblical Stewardship + Debt Freedom",ep:"'Poverty Mindset: How Fear and Scarcity Shape Our Finances'",status:"Ready for Outreach",date:"",notes:"4.9 stars, 338 eps. Wrote 'The Good Steward.' Phone: (800) 688-5800. Ideal audience match."},
+{id:3,name:"Faith Driven Investor",tier:"Tier 1",host:"Justin Forman, Richard Cunningham, Luke Roush",producer:"Faith Driven Investor",email:"team@faithdriveninvestor.org",ct:"direct",web:"faithdriveninvestor.org",li:"",angle:"Stewardship Through Investing + Sound Money + Kingdom Finance",ep:"'Eternal Perspective: Rewiring How Faith-Driven Investors Think About Stewardship'",status:"Ready for Outreach",date:"",notes:"500k+ downloads, 140+ countries. Kingdom-focused movement. Very active 2025-26."},
+{id:4,name:"More Than Money",tier:"Tier 1",host:"Art Rainer",producer:"Christian Money Solutions",email:"art@christianmoneysolutions.com",ct:"direct",web:"artrainer.com/podcast",li:"linkedin.com/in/artrainer",angle:"God's Design for Money + Generosity + Debt Elimination",ep:"'Getting Financially Healthy for the Sake of Giving Generously'",status:"Ready for Outreach",date:"",notes:"5-star Apple, 59 reviews. Certified Christian Financial Counselor. CERTCFC. Very active 2025-26."},
+{id:5,name:"Christian Financial Perspectives",tier:"Tier 1",host:"Bob Barber, Shawn Peters",producer:"Christian Financial Advisors",email:"bob@ciswealth.com",ct:"direct",web:"christianfinancialadvisors.com",li:"",angle:"Biblical Worldview of Finances + Debt Elimination + CKA-Designated Advisors",ep:"'Three Money Questions Every Christian Needs to Answer'",status:"Ready for Outreach",date:"",notes:"Started 2018. Weekly episodes. CKA hosts. Also: info@ciswealth.com. Phone: 830-609-6986."},
+{id:6,name:"Faith Driven Entrepreneur",tier:"Tier 1",host:"Henry Kaestner",producer:"Faith Driven Media",email:"team@faithdriveninvestor.org",ct:"direct",web:"faithdrivenentrepreneur.org",li:"",angle:"Faith + Business + Kingdom Stewardship + Workshop Opportunities",ep:"'Business as a Vehicle for Kingdom Impact and Generosity'",status:"Ready for Outreach",date:"",notes:"Companion to FDI. 500k+ downloads. Targets Christian biz owners — great for Larry's workshops."},
+{id:7,name:"Crown Stewardship Podcast",tier:"Tier 1",host:"Chuck Bentley, Handre de Jongh",producer:"Crown Financial Ministries",email:"media@crown.org",ct:"direct",web:"crown.org/type-category/podcast",li:"",angle:"7 Steps to Financial Freedom + Debt Elimination + Generosity",ep:"'Using God's Principles to Eliminate Debt' (Ep 22)",status:"Ready for Outreach",date:"",notes:"Larry Burkett legacy org. Also: customercare@crown.org. Media line: 678-638-4644."},
+{id:8,name:"SeedTime Money",tier:"Tier 1",host:"Bob Lotich, Linda Lotich",producer:"SeedTime",email:"bob@seedtime.com",ct:"direct",web:"seedtime.com/podcast",li:"",angle:"Debt Freedom + Generosity + Faith-Based Finances",ep:"'How We Paid Off $400k and Started Giving More'",status:"Ready for Outreach",date:"",notes:"54M+ readers/listeners. Award-winning book 'Simple Money, Rich Life.' Press: seedtime.com/press."},
+{id:9,name:"Financial Issues (FISM TV)",tier:"Tier 1",host:"Mark Minnella",producer:"FISM TV",email:"info@fism.tv",ct:"direct",web:"fism.tv",li:"",angle:"Biblically Responsible Investing + Financial Stewardship + Debt Awareness",ep:"'Biblically Grounded Approaches to Financial Decision-Making'",status:"Ready for Outreach",date:"",notes:"Nationally syndicated. Guest suggestions: suggestions@fism.tv. Mark Minnella is new host (Sep 2025)."},
+{id:10,name:"Inspired Stewardship",tier:"Tier 1",host:"Scott Maderer",producer:"Inspired Stewardship",email:"scott@inspiredstewardship.com",ct:"direct",web:"inspiredstewardship.com",li:"linkedin.com/in/csmaderer",angle:"Stewardship of Time, Talent & Treasures + Debt-Free Living",ep:"'Using Your Treasures to Impact the World and Live Your Calling'",status:"Ready for Outreach",date:"",notes:"1,800+ episodes. Active weekly. Also accepts via PodMatch: podmatch.com/hostdetailpreview/scottmaderer"},
+{id:11,name:"Financially Confident Christian",tier:"Tier 1",host:"Ralph V. Estep Jr.",producer:"Ask Ralph Media",email:"ralph@askralph.com",ct:"direct",web:"askralphpodcast.com",li:"",angle:"Breaking Free from Financial Shame + Biblical Confidence + Debt",ep:"'Breaking the Cycle of Financial Shame with Biblical Wisdom'",status:"Ready for Outreach",date:"",notes:"2025 Best Christian Finance Podcast. 1,000+ daily episodes. Media: ralph@askralph.com, 302-659-6560."},
+{id:12,name:"Stewardship Leader (CSN)",tier:"Tier 1",host:"Christian Stewardship Network",producer:"CSN",email:"info@christianstewardshipnetwork.com",ct:"direct",web:"christianstewardshipnetwork.com/podcasts",li:"",angle:"Building Healthy Stewardship Ministries + Church Financial Discipleship",ep:"'Kingdom Finances: The 3 Keys to True Financial Success'",status:"Ready for Outreach",date:"",notes:"Connects church and stewardship leaders. Perfect for Larry's church workshop angle. 5-star Apple."},
+{id:13,name:"Your Money Story",tier:"Tier 1",host:"Compass Finances God's Way",producer:"Compass",email:"info@compass1.org",ct:"direct",web:"compass1.org",li:"",angle:"God's Financial Principles Applied to Real Life + Financial Peace",ep:"'How to Have a Peaceful, Joyful, and Powerful Money Story'",status:"Ready for Outreach",date:"",notes:"11.2K Facebook, 1.6K IG. Long-form (71 min avg). Deep biblical financial discipleship."},
+{id:14,name:"The Spend Life Well Show",tier:"Tier 1",host:"Mark Trice, Sam Chapman",producer:"ClearVista Financial",email:"info@clearvistafinancial.com",ct:"direct",web:"spendlifewell.buzzsprout.com",li:"",angle:"Biblical Financial Strategies + Stewardship + Living Generously",ep:"'Living Generously on a Biblical Budget'",status:"Ready for Outreach",date:"",notes:"ClearVista Financial. 5-star Apple, 7 reviews. Also on YouTube. Short-form (20 min avg)."},
+{id:15,name:"Save Like Dave Podcast",tier:"Tier 1",host:"Dave Alger, Nate Alger",producer:"Save Like Dave",email:"info@savelikedave.com",ct:"direct",web:"savelikedave.com/podcast-episodes",li:"",angle:"Saving + Debt Elimination + Christian Financial Principles",ep:"'How to Win With Money as a Christian'",status:"Ready for Outreach",date:"",notes:"Father-son team. 5-star Apple, 18 reviews. Active. Short-form (18 min avg)."},
+{id:16,name:"Faith & Finance Live (Moody Radio)",tier:"Tier 1",host:"Rob West",producer:"Moody Radio / FaithFi",email:"support@faithfi.com",ct:"direct",web:"moodyradio.org/programs/faith-and-finance",li:"",angle:"Live Stewardship Q&A + Debt Management + Biblical Wisdom",ep:"'Vocational Stewardship: How Our Work Can Contribute to the Flourishing of Others'",status:"Ready for Outreach",date:"",notes:"Daily live on Moody Radio 4pm ET. Separate booking from the podcast version."},
+{id:17,name:"The Word on Investing",tier:"Tier 1",host:"David Mitchell, Ben Mitchell",producer:"TRADEway",email:"info@tradeway.com",ct:"direct",web:"tradeway.com/podcast",li:"",angle:"Biblical Economic Principles + Stewardship + Wealth Creation God's Way",ep:"'How Christians Can Create Wealth in a Biblical Way'",status:"Ready for Outreach",date:"",notes:"4.8 stars, 87 reviews. 19.9K Facebook. Bite-size daily format. Also on YouTube."},
+{id:18,name:"Financial Freedom God's Way",tier:"Tier 1",host:"Rev. Bob Louder",producer:"Christian Financial Ministries",email:"info@good-steward.org",ct:"direct",web:"good-steward.org",li:"",angle:"Biblical Financial Principles + Applying and Passing Them On",ep:"'Understanding and Applying God's Financial Principles'",status:"Ready for Outreach",date:"",notes:"Christian Financial Ministries. Founded by Rev. Bob Louder. Medium-form (31 min avg)."},
+{id:19,name:"Compass Financial Ministry Podcast",tier:"Tier 1",host:"Compass Team / Howard Dayton",producer:"Compass Finances God's Way",email:"info@compass1.org",ct:"direct",web:"compass1.org/podcast",li:"",angle:"Raising Children to Steward Money God's Way + Financial Discipleship",ep:"'How to Raise Children Who Understand and Steward Money God's Way'",status:"Ready for Outreach",date:"",notes:"Active 2025-26. Howard Dayton founded Compass after Crown. Biblical financial discipleship focus."},
+{id:20,name:"His and Her Money Show",tier:"Tier 1",host:"Talaat McNeely, Tai McNeely",producer:"His and Her Money",email:"info@hisandhermoney.com",ct:"direct",web:"hisandhermoney.com",li:"",angle:"Debt Elimination + Marriage + Money + Faith-Based Freedom",ep:"'How to Take Dominion Over Your Money Through Biblical Principles'",status:"Ready for Outreach",date:"",notes:"4.9 stars, 1.3K reviews. 39K FB, 8.5K Twitter, 67.3K IG. 670+ episodes. Very large Christian audience."},
+{id:21,name:"Kingdom Advisors Podcast",tier:"Tier 1",host:"Rob West",producer:"Kingdom Advisors",email:"support@faithfi.com",ct:"direct",web:"kingdomadvisors.com",li:"",angle:"Equipping CKA Advisors + Biblical Wisdom + Stewardship for Professionals",ep:"'Helping Christian Advisors Integrate Biblical Stewardship'",status:"Ready for Outreach",date:"",notes:"Kingdom Advisors equips thousands of Christian financial professionals and churches."},
+{id:22,name:"Crown Radio — MoneyLife",tier:"Tier 1",host:"Chuck Bentley",producer:"Crown Financial Ministries",email:"media@crown.org",ct:"direct",web:"crown.org",li:"",angle:"God's Principles of Stewardship + Debt Elimination + Generosity",ep:"'7 Steps to Financial Freedom' (Ep 47-49)",status:"Ready for Outreach",date:"",notes:"1,100+ Christian radio stations. Media: 678-638-4644. Larry Burkett legacy organization."},
+{id:23,name:"Christian Money Solutions",tier:"Tier 1",host:"Art Rainer",producer:"Christian Money Solutions",email:"art@christianmoneysolutions.com",ct:"direct",web:"christianmoneysolutions.com",li:"",angle:"Biblical Financial Counseling + Debt Freedom + Generosity",ep:"'Art Rainer on God's Design for You and Your Money'",status:"Ready for Outreach",date:"",notes:"Art Rainer's sister ministry to More Than Money. Same contact. Great secondary entry point."},
+{id:24,name:"Life Financial Group Podcast",tier:"Tier 1",host:"Tim Russell CFP",producer:"Life Financial Group",email:"Contact@StewardologyPodcast.com",ct:"direct",web:"stewardologypodcast.com",li:"",angle:"Biblical Stewardship + Investment Wisdom + Financial Discipleship",ep:"'The Good Steward: Wealth Management from a Biblical Worldview'",status:"Ready for Outreach",date:"",notes:"Tim Russell also hosts Stewardology — pitch his firm's secondary content. Stewardship seminars for churches."},
+{id:25,name:"MoneyWise with Rob West",tier:"Tier 1",host:"Rob West",producer:"FaithFi",email:"support@faithfi.com",ct:"direct",web:"faithfi.com/show",li:"",angle:"Biblical Financial Wisdom + Debt Q&A + Stewardship for Families",ep:"'What if the Most Important Question About Your Savings Isn't How Much You Have?'",status:"Ready for Outreach",date:"",notes:"Rob West's daily Q&A format. Separate pitch angle — focus on Larry as an expert guest for a specific segment."},
+{id:26,name:"Faithful Steward Magazine Podcast",tier:"Tier 1",host:"FaithFi Editorial Team",producer:"FaithFi",email:"support@faithfi.com",ct:"direct",web:"faithfi.com",li:"",angle:"Faithful Stewardship Articles + Financial Discipleship + Generosity",ep:"'What if the Question How Much is Enough is Really Not About Money?'",status:"Ready for Outreach",date:"",notes:"FaithFi quarterly magazine also has podcast content. Pitch as editorial contributor/expert guest."},
+{id:27,name:"Financial Issues Sound Money (FISM)",tier:"Tier 1",host:"Mark Minnella",producer:"FISM TV",email:"suggestions@fism.tv",ct:"direct",web:"fism.tv",li:"",angle:"Biblically Responsible Investing + Sound Money + Debt Awareness",ep:"'How to Choose a Financial Advisor Who Honors God'",status:"Ready for Outreach",date:"",notes:"Secondary pitch to main Financial Issues show. Use suggestions@fism.tv for guest recommendations."},
+{id:28,name:"Blue Trust Podcast",tier:"Tier 1",host:"Blue Trust Financial Advisors",producer:"Blue Trust",email:"info@bluetrust.com",ct:"direct",web:"bluetrust.com",li:"",angle:"Biblical Stewardship + Financial Planning + Generosity",ep:"'Walking Alongside Families in Their Financial Stewardship Journey'",status:"Ready for Outreach",date:"",notes:"Served Mark Batterson's family for 15 years. Boutique faith-based financial advisory. Active 2025."},
+{id:29,name:"Proof of Work: A Biblical Survey of Money",tier:"Tier 1",host:"Various / FaithFi contributors",producer:"FaithFi",email:"support@faithfi.com",ct:"direct",web:"faithfi.com",li:"",angle:"What the Bible Actually Says About Money + Biblical Finance Education",ep:"'Proof of Work: Building a Christian Worldview on Money'",status:"Ready for Outreach",date:"",notes:"12-lesson series content within FaithFi ecosystem. Good for Larry as a series contributor."},
+{id:30,name:"Stewardship Calling",tier:"Tier 1",host:"Bill Marianes",producer:"Ancient Faith Ministries",email:"info@ancientfaith.com",ct:"direct",web:"ancientfaith.com",li:"",angle:"Biblical Stewardship + Church Tithing + Financial Generosity",ep:"'How Parishes Can Substantially Improve Stewardship and Generosity Results'",status:"Ready for Outreach",date:"",notes:"Active Jan 2025. Interviews Chick-fil-A leaders. Church + stewardship focus. Good for pastor audiences."},
+
+// TIER 2 — Sound Money / Investing (10 leads)
+{id:31,name:"Compass Finances God's Way",tier:"Tier 2",host:"Howard Dayton",producer:"Compass",email:"info@compass1.org",ct:"direct",web:"compass1.org",li:"",angle:"God's Part and Our Part in Financial Freedom + Debt Elimination",ep:"'Discovering God's Design for Our Finances'",status:"Ready for Outreach",date:"",notes:"Founded by Howard Dayton (Crown co-founder). Howard email: h[first]@compass1.org. Strong heritage."},
+{id:32,name:"Best In Wealth Podcast",tier:"Tier 2",host:"Scott Wellens",producer:"Fortress Planning Group",email:"info@fortressplanninggroup.com",ct:"direct",web:"bestinwealth.com/episodes",li:"",angle:"Family Stewardship + Retirement + Faith-Based Financial Planning",ep:"'Building Your Family Fortress Through Biblical Financial Stewardship'",status:"Ready for Outreach",date:"",notes:"4.8 stars, 58 reviews. Family fortress concept aligns with Larry's stewardship message."},
+{id:33,name:"Faith Driven Investor — Marks on the Markets",tier:"Tier 2",host:"Richard Cunningham, John Coleman",producer:"Faith Driven Investor",email:"team@faithdriveninvestor.org",ct:"direct",web:"faithdriveninvestor.org/podcast-inventory",li:"",angle:"Faith + Market Stewardship + Kingdom Capital + Sound Investing",ep:"'Tariff Shockwaves and Investor Values' (Ep 196)",status:"Ready for Outreach",date:"",notes:"Monthly market series within FDI. Separate pitch angle — economic stewardship. Very active 2025-26."},
+{id:34,name:"The Business of Family",tier:"Tier 2",host:"Mike Boyd",producer:"Mike Boyd",email:"mike@businessoffamily.net",ct:"direct",web:"businessoffamily.net/episodes",li:"",angle:"Multi-Generational Wealth Stewardship + Family Legacy + Succession",ep:"'How to Keep Wealth in the Family Through Faithful Stewardship'",status:"Ready for Outreach",date:"",notes:"5-star Apple, 62 reviews. 7.6K Twitter. Long-form (54 min). Australia-based but global audience."},
+{id:35,name:"Eternal Entrepreneur",tier:"Tier 2",host:"Pierce Brantley, Joe Newton",producer:"Pierce Brantley",email:"info@piercebrantley.co",ct:"direct",web:"piercebrantley.co/podcast",li:"",angle:"Kingdom Business Freedom + Financial Stewardship in Christ + Legacy",ep:"'Every Part of Your Business Experienced an Increase in Freedom'",status:"Ready for Outreach",date:"",notes:"5-star Apple, 29 reviews. Premier Christian business podcast. Strong Kingdom finance audience."},
+{id:36,name:"Christ over Crypto",tier:"Tier 2",host:"Christovercrypto",producer:"christovercrypto",email:"Via Spotify creators contact",ct:"form",web:"open.spotify.com/show/507btDVL1nDbdNupNcV3mh",li:"",angle:"Stewardship of God's Resources + Avoiding Financial Idolatry + Sound Money",ep:"'Making Sure God's Resources Don't Become Our Master'",status:"Ready for Outreach",date:"",notes:"5-star Apple, 7 reviews. Faith + crypto/stewardship crossover. Contact via Spotify creator page."},
+{id:37,name:"Biblically Responsible Investing Podcast",tier:"Tier 2",host:"Various / Timothy Plan team",producer:"Timothy Plan",email:"info@timothyplan.com",ct:"direct",web:"timothyplan.com",li:"",angle:"Faith-Based Investing + Stewardship + God-Honoring Financial Choices",ep:"'How to Invest in a God-Honoring Way Through Biblically Responsible ETFs'",status:"Ready for Outreach",date:"",notes:"Timothy Plan is the original BRI mutual fund company. Featured on FISM TV. Active 2025."},
+{id:38,name:"MoneyWise Podcast (Legacy)",tier:"Tier 2",host:"Rob West",producer:"FaithFi",email:"support@faithfi.com",ct:"direct",web:"faithfi.com",li:"",angle:"Biblical Financial Wisdom + Debt Freedom + Kingdom Investing",ep:"'Servant Leadership: One of the Clearest Indicators of a Company's Long-Term Health'",status:"Ready for Outreach",date:"",notes:"Legacy brand now rebranded as Faith & Finance. Huge listener base. Pitch through FaithFi."},
+{id:39,name:"Sound Mind Investing Podcast",tier:"Tier 2",host:"Mark Biller, Austin Pryor",producer:"Sound Mind Investing",email:"info@soundmindinvesting.com",ct:"direct",web:"soundmindinvesting.com",li:"",angle:"Biblical Investing Principles + Stewardship + Financial Wisdom for Families",ep:"'Inside Out Investing: Biblical Principles for Financial Decision-Making'",status:"Ready for Outreach",date:"",notes:"Featured in Crown Stewardship Podcast Ep 15. Sound Mind Investing is a Christian investing publication."},
+{id:40,name:"Crossmark Global Investments Podcast",tier:"Tier 2",host:"Bob Doll, Victoria Fernandez",producer:"Crossmark Global Investments",email:"info@crossmarkinvestments.com",ct:"direct",web:"crossmarkinvestments.com",li:"",angle:"Values-Based Investing + Biblical Stewardship + Long-Term Wealth",ep:"'Biblically Responsible Investing: Aligning Your Portfolio with God's Principles'",status:"Ready for Outreach",date:"",notes:"Featured in Faith Driven Entrepreneur. CEO and CIO aligned with BRI. Strong institutional audience."},
+
+// TIER 3 — Christian Business / Entrepreneurship (20 leads)
+{id:41,name:"Kingdom Driven Entrepreneur",tier:"Tier 3",host:"Shae Bynes",producer:"Kingdom Driven LLC",email:"info@KingdomDrivenEntrepreneur.com",ct:"direct",web:"kingdomdrivenentrepreneur.com/podcast-archive",li:"",angle:"Kingdom Business + Marketplace Stewardship + Generosity in Business",ep:"'Operating Your Business Completely Yielded and in Partnership with God'",status:"Ready for Outreach",date:"",notes:"4.9 stars, 311 reviews. 11.1K FB, 5.7K IG. 500k+ downloads. Guest form: kingdomdrivenentrepreneur.com/contact"},
+{id:42,name:"King's Council Podcast",tier:"Tier 3",host:"Rylee Meek, Christian Edwards",producer:"King's Council Coaching",email:"info@ryleemeek.com",ct:"direct",web:"ryleemeek.com/podcast",li:"linkedin.com/in/rylee-meek-1556a919",angle:"God-Given Vision + Marketplace Stewardship + Financial Freedom",ep:"'True Leadership: Serving Under the Lordship of Christ'",status:"Ready for Outreach",date:"",notes:"4.9 stars, 163 reviews. 3.9K FB, 4.3K IG. Long-form (68 min). Also: rylee@kingscouncilcoaching.com"},
+{id:43,name:"Christian Business Leader",tier:"Tier 3",host:"Darren Shearer",producer:"HCU Center for Christianity in Business",email:"info@christianbusinessleader.org",ct:"direct",web:"christianbusinessleader.org",li:"",angle:"Faith in the Marketplace + Biblical Business Ethics + Stewardship",ep:"'How to Do Business for the Glory of God and Shape Culture'",status:"Ready for Outreach",date:"",notes:"Houston Christian University. 4.7 stars, 68 reviews. 2.3K Twitter. Ministry of HCU."},
+{id:44,name:"The Few — Faith Empowered Leaders",tier:"Tier 3",host:"Dr. Ed Rogers, Dr. Bill Brown",producer:"Dr. Ed Rogers & Dr. Bill Brown",email:"info@renewts.com",ct:"direct",web:"fewleaders.buzzsprout.com",li:"",angle:"Christian Leadership + Stewardship in the Workplace + Business",ep:"'Integrating Your Spiritual Development with Workplace Leadership'",status:"Ready for Outreach",date:"",notes:"4.7 Apple, 10 reviews. Former pastor CEO + current pastor. Long-form (54 min avg). Also on YouTube."},
+{id:45,name:"Kingdom Business Podcast",tier:"Tier 3",host:"Wez Hone",producer:"Wez Hone",email:"info@wezhone.com",ct:"direct",web:"businessgreenhouse.podbean.com",li:"",angle:"Kingdom Business + Marketplace Ministry + Financial Freedom in Christ",ep:"'Activating Christian Entrepreneurs to Change Culture Through Business'",status:"Ready for Outreach",date:"",notes:"5 stars, 50 reviews. 11.7K Facebook. Long-form (43 min avg). Very engaged audience."},
+{id:46,name:"Christian Business Insights",tier:"Tier 3",host:"Dave Kahle",producer:"Dave Kahle",email:"dkahle@davekahle.com",ct:"direct",web:"christianbusinessinsights.libsyn.com",li:"",angle:"Biblical Wisdom for Business + Stewardship + Kingdom Impact",ep:"'Counter-Cultural Business Principles from the Bible'",status:"Ready for Outreach",date:"",notes:"5 stars. Bite-size (15 min avg). Practical 'out-of-the-box' views. Also on YouTube."},
+{id:47,name:"Christian Women in Business",tier:"Tier 3",host:"Sarah-Jane Meeson",producer:"The Christian Women Group",email:"sj@christianwomen.com",ct:"direct",web:"christianwomeninbusiness.co/podcast",li:"",angle:"Faith + Finances + Business Stewardship for Women Entrepreneurs",ep:"'What It Really Looks Like to Run a Business as a Christian'",status:"Ready for Outreach",date:"",notes:"4.8 stars, 79 reviews. 4.1K FB, 19.7K IG. Global audience. Active 2025-26."},
+{id:48,name:"Created for This",tier:"Tier 3",host:"Danielle Roberts",producer:"Danielle Roberts",email:"danielle@daniellemroberts.com",ct:"direct",web:"danielleroberts.libsyn.com",li:"",angle:"Aligning Business + Life Priorities with Christ + Financial Health",ep:"'Thriving Where God Has Placed You — Practically and Financially'",status:"Ready for Outreach",date:"",notes:"4.8 stars, 27 reviews. Certified Life & Business Coach. Since 2018. Feedspot Top 15 Christian Business."},
+{id:49,name:"YOUR FIRST 100K",tier:"Tier 3",host:"Joseph Warren",producer:"Joseph Warren",email:"joseph@josephwarren.net",ct:"direct",web:"podcasts.apple.com/us/podcast/your-first-%24100k",li:"",angle:"Christian Entrepreneurship + Financial Breakthrough + Kingdom Success",ep:"'Business Secrets Used by Faith-Driven Entrepreneurs to Build Six-Figure Businesses'",status:"Ready for Outreach",date:"",notes:"4.9 stars, 144 reviews. Top 50 Apple Podcast. Faith-driven entrepreneurs building 6-7 figure businesses."},
+{id:50,name:"Infinitely More Podcast",tier:"Tier 3",host:"Heather Heuman",producer:"Sweet Tea Social Marketing",email:"heather@sweetteasocialmarketing.com",ct:"direct",web:"businessjesussweettea.libsyn.com",li:"",angle:"Kingdom Business + Marketing + Biblical Stewardship + Legacy",ep:"'Building Kingdom Impact and Community While Running Your Business'",status:"Ready for Outreach",date:"",notes:"5 stars, 55 reviews. 13.9K FB, 22.3K Twitter. Strong following. Biblical worldview in business."},
+{id:51,name:"Burnout to Brilliance",tier:"Tier 3",host:"Kelly Baader",producer:"Kelly Baader & Sarah Baader",email:"hello@kellybaader.com",ct:"direct",web:"kellybaader.com/podcast",li:"",angle:"Christ-Centered Entrepreneurship + Sustainable Financial Health",ep:"'How to Build a Business Without Sacrificing Faith or Financial Health'",status:"Ready for Outreach",date:"",notes:"5 stars, 76 reviews. 3K Twitter. Formerly Christian CEO Podcast. Mother-daughter show. Active 2025-26."},
+{id:52,name:"Thrivepreneur",tier:"Tier 3",host:"Marta Samson",producer:"Marta Samson",email:"marta@martasamson.com",ct:"direct",web:"thrivepreneur.podbean.com",li:"",angle:"Kingdom Entrepreneurship + Practical Financial Strategy + God's Way",ep:"'Practical Steps to Building a Business That Honors God'",status:"Ready for Outreach",date:"",notes:"Bilingual (English/Spanish). Former Kingdom Entrepreneur Community. Since 2018."},
+{id:53,name:"God's Business Podcast",tier:"Tier 3",host:"Nicholas Bayerle",producer:"Nicholas Bayerle",email:"info@nicholasbayerle.com",ct:"direct",web:"nicholasbayerle.com",li:"",angle:"Running a Business with God as the Focus + Stewardship + Kingdom",ep:"'How to Build a Business That Honors God and Generates Kingdom Impact'",status:"Ready for Outreach",date:"",notes:"Interviews top Christian business owners and leaders. Good for Larry's speaking/workshop angle."},
+{id:54,name:"Christian Entrepreneurs Rise Up",tier:"Tier 3",host:"Rachel Ngom",producer:"Rachel Ngom",email:"rachel@rachelngom.com",ct:"direct",web:"rachelngom.com",li:"",angle:"Purpose-Driven Business + Stewardship + Faith-Aligned Financial Discipline",ep:"'Growing Your Christian Business With Purpose — Not Just Profit'",status:"Ready for Outreach",date:"",notes:"Active Feb 2026. Church + business crossover. Broad reach."},
+{id:55,name:"Marketplace Ministry Podcast",tier:"Tier 3",host:"Follower of One / Mike Henry Sr.",producer:"Follower of One",email:"mike@followerofone.org",ct:"direct",web:"followerofone.org",li:"",angle:"Marketplace Ministry + Stewardship in the Workplace + Financial Integrity",ep:"'Seeing Your Daily Work as Ministry — Even Your Finances'",status:"Ready for Outreach",date:"",notes:"Faith and work focus. Helping Christians see daily work as ministry. Active blog and podcast."},
+{id:56,name:"Christian Women's Business Academy",tier:"Tier 3",host:"Various",producer:"Christian Women's Business Academy",email:"info@christianwomensbiz.com",ct:"form",web:"podcasters.spotify.com/pod/show/ChristianWomensBiz",li:"",angle:"Biblical Principles for Women Entrepreneurs + Financial Stewardship",ep:"'How God-Fearing Women Build Businesses with Biblical Values'",status:"Ready for Outreach",date:"",notes:"Community of women dedicated to owning/operating businesses using biblical principles. Active 2025-26."},
+{id:57,name:"Worthy Women Entrepreneurs",tier:"Tier 3",host:"Wealthy Women of Faith / Judy Weber",producer:"Judy Weber",email:"info@judyweber.co",ct:"direct",web:"judyweber.co",li:"",angle:"Kingdom Business + Financial Stewardship + Purpose-Driven Revenue",ep:"'Building a Legacy Business That Funds the Kingdom'",status:"Ready for Outreach",date:"",notes:"5-star Apple, 273 reviews. 2.1K FB. High-ticket sales for women of faith. Active 2025-26."},
+{id:58,name:"The Eternal Entrepreneur (Podcast)",tier:"Tier 3",host:"Pierce Brantley",producer:"Pierce Brantley",email:"info@piercebrantley.co",ct:"direct",web:"piercebrantley.co/podcast",li:"",angle:"Kingdom Business + Financial Stewardship + Freedom in Christ",ep:"'How Faith Transforms Your Business Finances and Your Freedom'",status:"Ready for Outreach",date:"",notes:"5-star Apple, 29 reviews. Premiere Kingdom entrepreneur podcast. Both T2 and T3 fit."},
+{id:59,name:"Uncommon Disciple",tier:"Tier 3",host:"Michael Bowen",producer:"Michael Bowen",email:"michael@uncommondisciple.com",ct:"direct",web:"uncommondisciple.com",li:"",angle:"Walking with Christ in Real Life + Financial Stewardship + Authenticity",ep:"'What It Means to Walk With Christ When Money Gets Hard'",status:"Ready for Outreach",date:"",notes:"Active Jan 2025. Faith meets real life. Interviews faith leaders and everyday disciples."},
+{id:60,name:"Good Deeds Podcast",tier:"Tier 3",host:"Dr. Renee Sunday",producer:"Renee Sunday",email:"renee@reneesunday.com",ct:"direct",web:"blogtalkradio.com/gooddeedslive",li:"",angle:"Faith-Based Entrepreneurship + Platform Building + Financial Stewardship",ep:"'Building a Platform That Honors God and Generates Generosity'",status:"Ready for Outreach",date:"",notes:"101.3K FB, 7.1K Twitter. Celebrity media personality. 'The Platform Builder.' Very high reach."},
+
+// TIER 4 — Pastor / Church / Ministry (20 leads)
+{id:61,name:"Stewardship Leader (CSN) — Church",tier:"Tier 4",host:"Christian Stewardship Network",producer:"CSN",email:"info@christianstewardshipnetwork.com",ct:"direct",web:"christianstewardshipnetwork.com/podcasts",li:"",angle:"Building Healthy Stewardship Ministries in the Church",ep:"'Kingdom Finances: The 3 Keys to True Financial Success'",status:"Ready for Outreach",date:"",notes:"Specifically for church and stewardship leaders. Perfect for Larry's church workshop angle."},
+{id:62,name:"The Extraordinary Life",tier:"Tier 4",host:"Steward Leader Ministries",producer:"Steward Leader Ministries",email:"info@stewardleader.org",ct:"direct",web:"buzzsprout.com/1215059",li:"",angle:"Stewardship of Every Aspect of Life + Financial Ministry + Generosity",ep:"'Coaching Leaders to Become Faithful Stewards of All They Have'",status:"Ready for Outreach",date:"",notes:"389 FB, 107 IG. Catalyzing a worldwide movement. Good for Larry's ministry/workshop angle."},
+{id:63,name:"Black Wealth Under God",tier:"Tier 4",host:"Joe Brumfield",producer:"Joe Breeze",email:"Via Facebook: Joe Breeze page",ct:"form",web:"podcasts.apple.com/gb/podcast/black-wealth-under-god/id1521682815",li:"",angle:"Financial Literacy + Biblical Stewardship for the Black Christian Community",ep:"'Financial Literacy Through a Kingdom Lens'",status:"Ready for Outreach",date:"",notes:"5-star Apple, 14 reviews. 658 IG, 95 FB. Focused niche. Contact via Facebook: Joe Breeze page."},
+{id:64,name:"Kingdom Advisors — Pastor Resources",tier:"Tier 4",host:"Rob West / Kingdom Advisors Team",producer:"Kingdom Advisors",email:"support@faithfi.com",ct:"direct",web:"kingdomadvisors.com/resources",li:"",angle:"Equipping Pastors and Advisors with Biblical Financial Wisdom",ep:"'How Pastors Can Lead Their Congregations Toward Financial Freedom'",status:"Ready for Outreach",date:"",notes:"Kingdom Advisors equips thousands of Christian financial professionals and churches. Workshop angle."},
+{id:65,name:"God Centered Success",tier:"Tier 4",host:"Mia Rene Davies",producer:"Mia Rene Davies",email:"mia@miarene.com",ct:"direct",web:"podcasts.apple.com/us/podcast/god-centered-success",li:"",angle:"Business Calling + Financial Stewardship + Living God's Way in Business",ep:"'Fulfilling God's Calling in the Business World — With Financial Integrity'",status:"Ready for Outreach",date:"",notes:"Weekly episodes for entrepreneurs/leaders fulfilling God's calling. Good stewardship fit."},
+{id:66,name:"Ministry Matters",tier:"Tier 4",host:"Various Church Leaders",producer:"Ministry Matters",email:"info@ministrymatters.com",ct:"direct",web:"ministrymatters.com",li:"",angle:"Financial Discipleship + Church Financial Health + Stewardship Teaching",ep:"'Helping Pastors Lead Their Congregation Toward Financial Freedom'",status:"Ready for Outreach",date:"",notes:"Practical resources for church leaders. Financial stewardship pitch for pastors."},
+{id:67,name:"Kainos Project",tier:"Tier 4",host:"Dale Chamberlain, Tamara Chamberlain",producer:"Kainos Project",email:"dale@kainosproject.com",ct:"direct",web:"kainosproject.com",li:"",angle:"Biblical Truths Applied to Modern Life + Finances + Stewardship",ep:"'What It Means to Experience the Abundant Life Jesus Promised'",status:"Ready for Outreach",date:"",notes:"Explores how ancient biblical truths apply to everyday life — including money and stewardship."},
+{id:68,name:"Christian Business Leader (HCU)",tier:"Tier 4",host:"Darren Shearer",producer:"Houston Christian University",email:"info@christianbusinessleader.org",ct:"direct",web:"christianbusinessleader.org",li:"",angle:"Theology of Business + Discipling the Business World + Stewardship",ep:"'How to Shape Culture Through Discipling the Business World'",status:"Ready for Outreach",date:"",notes:"Ministry of HCU Center for Christianity in Business. Academic + practical. 4.7 stars, 68 reviews."},
+{id:69,name:"Stewardship Calling",tier:"Tier 4",host:"Bill Marianes",producer:"Ancient Faith Ministries",email:"info@ancientfaith.com",ct:"direct",web:"ancientfaith.com",li:"",angle:"Parish Stewardship Campaigns + Tithing + Financial Generosity in the Church",ep:"'How Parishes Can Substantially Improve Stewardship Results'",status:"Ready for Outreach",date:"",notes:"Active Jan 2025. Interview with former Chick-fil-A President. Church + stewardship ministry focus."},
+{id:70,name:"Church Leader Insider",tier:"Tier 4",host:"Dave Travis, Greg Ligon, Jim Sheppard",producer:"Church Leader Insider",email:"info@churchleaderinsider.com",ct:"direct",web:"churchleaderinsider.substack.com",li:"",angle:"Church Financial Leadership + Stewardship Teaching + Congregational Health",ep:"'How Church Leaders Can Navigate Financial Discipleship in Their Congregation'",status:"Ready for Outreach",date:"",notes:"Focuses on church leadership. Financial discipleship for congregations. Find most recent contact."},
+{id:71,name:"Outreach Magazine Podcast",tier:"Tier 4",host:"Outreach Team",producer:"Outreach Inc.",email:"editorial@outreach.com",ct:"direct",web:"outreachmagazine.com",li:"",angle:"Church Growth + Financial Stewardship Ministries + Biblical Money Teaching",ep:"'How Churches Are Helping Families Escape Debt Through Biblical Principles'",status:"Ready for Outreach",date:"",notes:"Serves pastors and church leaders. Financial discipleship is a strong pitch for church health angle."},
+{id:72,name:"The Unstuck Church Podcast",tier:"Tier 4",host:"Tony Morgan",producer:"The Unstuck Group",email:"info@theunstuckgroup.com",ct:"direct",web:"theunstuckgroup.com/podcast",li:"",angle:"Church Health + Financial Stewardship Ministries + Congregational Growth",ep:"'How Financial Health in the Congregation Leads to Church Growth'",status:"Ready for Outreach",date:"",notes:"Tony Morgan. Focus on church health and growth. Financial discipleship is a great angle for pastors."},
+{id:73,name:"Leadership Podcast Network (LPN)",tier:"Tier 4",host:"Various",producer:"Leadership Podcast Network",email:"info@lpnpodcast.com",ct:"direct",web:"lpnpodcast.com",li:"",angle:"Biblical Leadership + Financial Stewardship + Kingdom Impact",ep:"'How Biblical Leaders Handle Their Finances Differently'",status:"Ready for Outreach",date:"",notes:"Network of faith-based leadership podcasts. Good for Larry's speaking and workshop angle."},
+{id:74,name:"Proverbs 31 Ministries Podcast",tier:"Tier 4",host:"Lysa TerKeurst, Various",producer:"Proverbs 31 Ministries",email:"info@proverbs31.org",ct:"direct",web:"proverbs31.org/podcasts",li:"",angle:"Biblical Financial Wisdom for Women + Stewardship + Generosity",ep:"'What God's Word Says About Money and Contentment'",status:"Ready for Outreach",date:"",notes:"Massive women's Christian ministry. Financial topics are occasional. Pitch as a special episode guest."},
+{id:75,name:"Focus on the Family Broadcast",tier:"Tier 4",host:"Jim Daly, Various",producer:"Focus on the Family",email:"media@focusonthefamily.com",ct:"direct",web:"focusonthefamily.com/broadcasts",li:"",angle:"Family Financial Health + Debt-Free Living + Biblical Money Management",ep:"'How to Have a Debt-Free Family Through Biblical Stewardship'",status:"Ready for Outreach",date:"",notes:"Massive reach. Media contact confirmed. Pitch specifically for a finance-focused episode."},
+{id:76,name:"Walk in the Word Podcast",tier:"Tier 4",host:"James MacDonald",producer:"Walk in the Word",email:"info@walkintheword.com",ct:"direct",web:"walkintheword.com",li:"",angle:"Biblical Truth Applied to Financial Decisions + Stewardship + Generosity",ep:"'What the Bible Really Says About Money and Wealth'",status:"Ready for Outreach",date:"",notes:"Bible-teaching podcast with large Christian audience. Financial topics are occasional. Good pitch."},
+{id:77,name:"The Gospel Coalition Podcast",tier:"Tier 4",host:"Various TGC Contributors",producer:"The Gospel Coalition",email:"info@thegospelcoalition.org",ct:"direct",web:"thegospelcoalition.org/podcasts",li:"",angle:"Theology of Money + Stewardship + Generosity as Gospel Witness",ep:"'How Christians Should Think About Money, Debt, and Generosity'",status:"Ready for Outreach",date:"",notes:"Highly respected Reformed evangelical platform. Financial stewardship is a recurring theme. High credibility."},
+{id:78,name:"Revive Our Hearts Podcast",tier:"Tier 4",host:"Nancy DeMoss Wolgemuth",producer:"Revive Our Hearts",email:"info@reviveourhearts.com",ct:"direct",web:"reviveourhearts.com/radio",li:"",angle:"Biblical Contentment + Financial Stewardship + Generous Living for Women",ep:"'True Contentment: What the Bible Says About Money and Enough'",status:"Ready for Outreach",date:"",notes:"Women's ministry focus. Occasional financial topics. Pitch as special episode for contentment/stewardship."},
+{id:79,name:"Desiring God Podcast",tier:"Tier 4",host:"John Piper, Various",producer:"Desiring God",email:"info@desiringgod.org",ct:"direct",web:"desiringgod.org/podcasts",li:"",angle:"Christian Hedonism + Biblical Generosity + Stewardship as Worship",ep:"'Money, Possessions, and Eternity: A Biblical Framework'",status:"Ready for Outreach",date:"",notes:"Deeply theological audience. Financial topics are occasional. Strong biblical generosity angle. High credibility."},
+{id:80,name:"The Carey Nieuwhof Leadership Podcast",tier:"Tier 4",host:"Carey Nieuwhof",producer:"Carey Nieuwhof",email:"info@careynieuwhof.com",ct:"direct",web:"careynieuwhof.com/podcast",li:"",angle:"Church and Personal Leadership + Financial Stewardship + Generosity",ep:"'How Leaders Can Model Financial Integrity and Generous Living'",status:"Ready for Outreach",date:"",notes:"One of the most popular pastor/leader podcasts. Financial leadership is an occasional topic. High reach."},
+
+// TIER 5 — General Faith / Leadership / Marketplace (20 leads)
+{id:81,name:"Faith on FIRE",tier:"Tier 5",host:"Simone Brummell",producer:"faithonfirellc",email:"faithonfirellc@gmail.com",ct:"direct",web:"faithonfirellc.podbean.com",li:"",angle:"Financial Independence + Biblical Principles + God-Centered Freedom",ep:"'What Does Financial Independence Actually Mean for a Christian?'",status:"Ready for Outreach",date:"",notes:"5-star Apple, 10 reviews. FIRE movement through a biblical lens. 110 FB, 55 Twitter. Active."},
+{id:82,name:"Andy Stanley Leadership Podcast",tier:"Tier 5",host:"Andy Stanley",producer:"North Point Ministries",email:"media@northpoint.org",ct:"direct",web:"northpoint.org/resources/andy-stanley-leadership-podcast",li:"",angle:"Servant Leadership + Biblical Financial Stewardship + Generosity",ep:"'Leading With the Heart of a Servant — Even With Your Money'",status:"Ready for Outreach",date:"",notes:"Mega-reach. North Point Ministries. Pitch to producer — unlikely direct booking but worth the relationship."},
+{id:83,name:"Your Purpose is Calling",tier:"Tier 5",host:"Dawn Sadler",producer:"Dawn Sadler",email:"dawn@yourpurposeiscalling.com",ct:"direct",web:"yourpurposeiscalling.com",li:"",angle:"Faith + Work + Financial Stewardship in the Workplace",ep:"'How God Calls Us to Steward Our Work, Time, and Money'",status:"Ready for Outreach",date:"",notes:"Christian business podcast. Interviews faith-work leaders. Pitch financial stewardship angle."},
+{id:84,name:"King's Council Live",tier:"Tier 5",host:"Rylee Meek, Christian Edwards",producer:"King's Council",email:"info@ryleemeek.com",ct:"direct",web:"ryleemeek.com/podcast",li:"",angle:"God-Given Vision + Financial Stewardship + Living with Kingdom Purpose",ep:"'True Leadership: Serving Under the Lordship of Christ'",status:"Ready for Outreach",date:"",notes:"4.9 stars, 163 reviews. This is the live version of King's Council — pitch as a bonus angle."},
+{id:85,name:"Carey Nieuwhof — At Your Best",tier:"Tier 5",host:"Carey Nieuwhof",producer:"Carey Nieuwhof",email:"info@careynieuwhof.com",ct:"direct",web:"careynieuwhof.com",li:"",angle:"Peak Performance + Stewardship of Time and Resources + Leadership",ep:"'How to Work at Your Best While Stewarding Your Health, Finances, and Time'",status:"Ready for Outreach",date:"",notes:"Bob Lotich (SeedTime) mentioned Carey Nieuwhof as a key influencer. Great credibility bridge."},
+{id:86,name:"The Daily Podcast for Christians",tier:"Tier 5",host:"Various faith content creators",producer:"Various",email:"Via individual show contact",ct:"form",web:"podcasts.apple.com",li:"",angle:"Daily Biblical Wisdom + Financial Stewardship + Faith-Based Living",ep:"'How the Bible Guides Every Financial Decision You Make'",status:"Ready for Outreach",date:"",notes:"Category pitch — research specific active daily Christian podcasts and pitch via their contact pages."},
+{id:87,name:"Relevant Magazine Podcast",tier:"Tier 5",host:"Cameron Strang, Jesse Carey",producer:"Relevant Magazine",email:"editorial@relevantmagazine.com",ct:"direct",web:"relevantmagazine.com/podcast",li:"",angle:"Faith + Culture + Biblical Money in a Modern World",ep:"'What Christians Get Wrong About Money and Generosity'",status:"Ready for Outreach",date:"",notes:"Relevant Magazine is one of the most influential Christian culture publications. High reach among young Christians."},
+{id:88,name:"The Bible Project Podcast",tier:"Tier 5",host:"Tim Mackie, Jon Collins",producer:"The Bible Project",email:"info@bibleproject.com",ct:"direct",web:"bibleproject.com/podcasts",li:"",angle:"Biblical Themes of Money + Stewardship + Generosity in Scripture",ep:"'What the Bible Actually Says About Money and Wealth'",status:"Ready for Outreach",date:"",notes:"Massive reach. Deep theological content. Occasional finance-related biblical themes. High credibility."},
+{id:89,name:"John Maxwell Leadership Podcast",tier:"Tier 5",host:"John C. Maxwell",producer:"Maxwell Leadership",email:"info@maxwellleadership.com",ct:"direct",web:"maxwellleadership.com/podcast",li:"",angle:"Leadership + Stewardship of Resources + Biblical Financial Principles",ep:"'How Great Leaders Handle Money Differently'",status:"Ready for Outreach",date:"",notes:"One of the most influential Christian leadership voices globally. Occasional finance topics. High reach."},
+{id:90,name:"The Way Home Podcast",tier:"Tier 5",host:"Hannah Anderson",producer:"Various",email:"info@thewayhomepodcast.com",ct:"direct",web:"thewayhomepodcast.com",li:"",angle:"Theology of Everyday Life + Biblical Stewardship + Financial Faithfulness",ep:"'What Does It Mean to Be Faithful With What God Has Given Us?'",status:"Ready for Outreach",date:"",notes:"Thoughtful Christian culture podcast. Occasional finance themes. Good for biblical generosity angle."},
+{id:91,name:"Living Proof with Beth Moore",tier:"Tier 5",host:"Beth Moore",producer:"Living Proof Ministries",email:"info@lproof.org",ct:"direct",web:"livingproofministries.org",li:"",angle:"Biblical Truth Applied to Daily Life + Stewardship + Women's Faith",ep:"'What God's Word Says About Financial Faithfulness and Generosity'",status:"Ready for Outreach",date:"",notes:"Massive women's ministry. Financial topics are occasional. Pitch as special episode for stewardship/contentment."},
+{id:92,name:"Propel Women Podcast",tier:"Tier 5",host:"Christine Caine, Various",producer:"Propel Women",email:"info@propelwomen.org",ct:"direct",web:"propelwomen.org/podcast",li:"",angle:"Women's Leadership + Financial Stewardship + Generosity + Kingdom Impact",ep:"'How Women Leaders Can Model Financial Integrity and Generosity'",status:"Ready for Outreach",date:"",notes:"Christine Caine's women's leadership network. Financial leadership is occasional. High reach among women."},
+{id:93,name:"The Briefing (Al Mohler)",tier:"Tier 5",host:"Al Mohler",producer:"Southern Seminary",email:"info@albertmohler.com",ct:"direct",web:"albertmohler.com/thebriefing",li:"",angle:"Biblical Worldview on Modern Financial Issues + Stewardship + Christian Ethics",ep:"'What a Biblical Worldview Says About Debt, Money, and Generosity in America'",status:"Ready for Outreach",date:"",notes:"Al Mohler is one of the most influential evangelical voices. Daily show. Occasional financial topics."},
+{id:94,name:"Made for More Podcast",tier:"Tier 5",host:"Various Christian women creators",producer:"Various",email:"Via individual show contact",ct:"form",web:"podcasts.apple.com",li:"",angle:"Biblical Purpose + Stewardship + Generous Living as a Woman of Faith",ep:"'You Were Made for More Than Debt and Financial Stress'",status:"Ready for Outreach",date:"",notes:"Category pitch for women's faith/purpose podcasts. Research specific active shows and pitch individually."},
+{id:95,name:"IF:Gathering Podcast",tier:"Tier 5",host:"Jennie Allen, Various",producer:"IF:Gathering",email:"info@ifgathering.com",ct:"direct",web:"ifgathering.com/podcast",li:"",angle:"Women + Faith + Practical Biblical Living + Stewardship",ep:"'What Does It Look Like to Be a Faithful Steward in Today's World?'",status:"Ready for Outreach",date:"",notes:"Global women's discipleship movement. Large reach among younger Christian women. Occasional finance topics."},
+{id:96,name:"Passion City Church Podcast",tier:"Tier 5",host:"Louie Giglio",producer:"Passion City Church",email:"info@passioncitychurch.com",ct:"direct",web:"passioncitychurch.com/media",li:"",angle:"Biblical Generosity + Stewardship + Kingdom Giving",ep:"'What God Says About Money, Generosity, and Kingdom Impact'",status:"Ready for Outreach",date:"",notes:"Louie Giglio is one of the most influential Christian voices among young adults. Financial/generosity messages are occasional."},
+{id:97,name:"Transformation Church Podcast",tier:"Tier 5",host:"Michael Todd",producer:"Transformation Church",email:"info@transformationchurch.tc",ct:"direct",web:"transformationchurch.tc/messages",li:"",angle:"Radical Generosity + Stewardship + Biblical Financial Freedom",ep:"'How God Transformed Our Church Through Radical Generosity and Biblical Finance'",status:"Ready for Outreach",date:"",notes:"Michael Todd is one of the fastest-growing voices among young Black Christians. Financial messages are powerful here."},
+{id:98,name:"Elevation Church Podcast",tier:"Tier 5",host:"Steven Furtick",producer:"Elevation Church",email:"media@elevationchurch.org",ct:"direct",web:"elevationchurch.org/messages",li:"",angle:"Biblical Wisdom + Debt Freedom + Stewardship as Worship",ep:"'What God Really Wants You to Know About Money and Generosity'",status:"Ready for Outreach",date:"",notes:"Steven Furtick. Massive reach. Financial messages are occasional. High value pitch for a stewardship series."},
+{id:99,name:"Gateway Church Podcast",tier:"Tier 5",host:"Robert Morris",producer:"Gateway Church",email:"media@gatewaypeople.com",ct:"direct",web:"gatewaypeople.com/messages",li:"",angle:"The Blessed Life + Biblical Generosity + Stewardship + Tithing",ep:"'The Blessed Life: How Radical Generosity Changes Everything'",status:"Ready for Outreach",date:"",notes:"Robert Morris. Known for 'The Blessed Life' on generosity/tithing. Perfect alignment with Larry's message."},
+{id:100,name:"Saddleback Church Podcast",tier:"Tier 5",host:"Various (Andy Wood, current pastor)",producer:"Saddleback Church",email:"media@saddleback.com",ct:"direct",web:"saddleback.com/watch",li:"",angle:"Biblical Stewardship + Debt Elimination + Generous Living in the Church",ep:"'What the Bible Says About Financial Freedom and Generous Living'",status:"Ready for Outreach",date:"",notes:"One of the largest megachurches in the US. Andy Wood now leads after Rick Warren. Financial series are periodic."},
+];
+
+// Storage helpers
+async function loadLeads(){
+  try{
+    const r=await window.storage.get('larry_leads');
+    if(r&&r.value){const d=JSON.parse(r.value);if(Array.isArray(d)&&d.length>0)return d;}
+  }catch(e){}
+  return DEFAULT_LEADS.map(x=>({...x}));
+}
+async function saveLeads(leads){
+  try{await window.storage.set('larry_leads',JSON.stringify(leads));}catch(e){}
+}
+
+let LEADS=[];
+let editId=null;
+
+// STATUS classes
+const SC={
+  "Ready for Outreach":"s-ready","Contacted":"s-contacted",
+  "Follow-Up 1":"s-fu1","Follow-Up 2":"s-fu2","Follow-Up 3":"s-fu3",
+  "Replied":"s-replied","Booked":"s-booked","Not Interested":"s-notint"
+};
+const TC={"Tier 1":"t1","Tier 2":"t2","Tier 3":"t3","Tier 4":"t4","Tier 5":"t5"};
+
+function renderTable(){
+  const q=(document.getElementById('srch').value||'').toLowerCase();
+  const tf=document.getElementById('tf').value;
+  const sf=document.getElementById('sf').value;
+  const filtered=LEADS.filter(r=>{
+    const mq=!q||[r.name,r.host,r.email,r.angle,r.notes,r.ep].join(' ').toLowerCase().includes(q);
+    const mt=!tf||r.tier===tf;
+    const ms=!sf||r.status===sf;
+    return mq&&mt&&ms;
+  });
+  const tb=document.getElementById('tb');
+  tb.innerHTML=filtered.map((r,i)=>`
+    <tr>
+      <td style="color:var(--gray);font-size:.72rem;text-align:center;">${i+1}</td>
+      <td><div class="pname">${r.name}</div>
+        <a class="weblink" href="https://${r.web.replace(/^https?:\/\//,'')}" target="_blank">${r.web.length>28?r.web.substring(0,28)+'…':r.web}</a></td>
+      <td><span class="tier-badge ${TC[r.tier]||'t1'}">${r.tier.replace('Tier ','T')}</span></td>
+      <td><div class="phost">${r.host}</div><div class="phost" style="font-size:.69rem;">${r.producer||''}</div></td>
+      <td><div class="pemail">${r.email}</div>
+        <div class="${r.ct==='direct'?'ct-direct':'ct-form'}">${r.ct==='direct'?'✓ Direct Email':'Form/PodMatch'}</div></td>
+      <td><a class="weblink" href="https://${r.web.replace(/^https?:\/\//,'')}" target="_blank">↗ Visit</a></td>
+      <td><div class="pangle">${r.angle}</div></td>
+      <td><div class="pep">${r.ep}</div></td>
+      <td><span class="status-badge ${SC[r.status]||'s-ready'}">${r.status}</span></td>
+      <td><div class="pnote">${r.notes}</div></td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-sm" onclick="openEdit(${r.id})" style="margin-bottom:3px;">✏️</button>
+        <button class="btn btn-sm btn-red" onclick="deleteLead(${r.id})">🗑️</button>
+      </td>
+    </tr>`).join('');
+  document.getElementById('cnt').textContent=`Showing ${filtered.length} of ${LEADS.length}`;
+}
+
+function openAdd(){
+  editId=null;
+  document.getElementById('modal-title').textContent='Add New Lead';
+  ['name','host','producer','email','web','li','angle','ep','notes'].forEach(f=>document.getElementById('f-'+f).value='');
+  document.getElementById('f-tier').value='Tier 1';
+  document.getElementById('f-ct').value='direct';
+  document.getElementById('f-status').value='Ready for Outreach';
+  document.getElementById('f-date').value='';
+  document.getElementById('modal').classList.add('open');
+}
+function openEdit(id){
+  const r=LEADS.find(x=>x.id===id);if(!r)return;
+  editId=id;
+  document.getElementById('modal-title').textContent='Edit Lead';
+  document.getElementById('f-name').value=r.name;
+  document.getElementById('f-tier').value=r.tier;
+  document.getElementById('f-host').value=r.host;
+  document.getElementById('f-producer').value=r.producer||'';
+  document.getElementById('f-email').value=r.email;
+  document.getElementById('f-ct').value=r.ct||'direct';
+  document.getElementById('f-web').value=r.web;
+  document.getElementById('f-li').value=r.li||'';
+  document.getElementById('f-angle').value=r.angle;
+  document.getElementById('f-ep').value=r.ep||'';
+  document.getElementById('f-status').value=r.status;
+  document.getElementById('f-date').value=r.date||'';
+  document.getElementById('f-notes').value=r.notes||'';
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+async function saveLead(){
+  const name=document.getElementById('f-name').value.trim();
+  const email=document.getElementById('f-email').value.trim();
+  const angle=document.getElementById('f-angle').value.trim();
+  if(!name){alert('Podcast name is required.');return;}
+  if(!email){alert('Email/contact is required.');return;}
+  if(!angle){alert('Angle is required.');return;}
+  const obj={
+    id:editId||Date.now(),
+    name,tier:document.getElementById('f-tier').value,
+    host:document.getElementById('f-host').value.trim(),
+    producer:document.getElementById('f-producer').value.trim(),
+    email,ct:document.getElementById('f-ct').value,
+    web:document.getElementById('f-web').value.trim(),
+    li:document.getElementById('f-li').value.trim(),
+    angle,ep:document.getElementById('f-ep').value.trim(),
+    status:document.getElementById('f-status').value,
+    date:document.getElementById('f-date').value,
+    notes:document.getElementById('f-notes').value.trim()
+  };
+  if(editId){LEADS=LEADS.map(x=>x.id===editId?obj:x);}
+  else{LEADS.push(obj);}
+  await saveLeads(LEADS);
+  closeModal();renderTable();
+}
+async function deleteLead(id){
+  if(!confirm('Delete this lead? This cannot be undone.'))return;
+  LEADS=LEADS.filter(x=>x.id!==id);
+  await saveLeads(LEADS);renderTable();
+}
+
+// Close modal on bg click
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+// ===== EMAIL TEMPLATES =====
+const EMAILS={
+  initial:{
+    title:'Initial Pitch Email',day:'Day 0 — First Contact',
+    subject:'Quick thought on [PODCAST NAME] — and a potential guest for your audience',
+    body:`Hi [HOST FIRST NAME],
+
+I've been following [PODCAST NAME] and your episode on [EPISODE TITLE] really resonated with me — especially your point about [SPECIFIC KEY TAKEAWAY]. That's exactly the conversation more Christians need to be having.
+
+I'm reaching out on behalf of Larry [LAST NAME], a biblical finance teacher and debt elimination coach who has spent years helping Christian families get out of debt and experience true financial freedom rooted in scripture.
+
+I thought he could be a natural fit for your audience, especially around topics like:
+• Debt elimination from a biblical stewardship perspective
+• How generosity becomes possible only when financial bondage is broken
+• Long-term financial wisdom that aligns with God's design for money
+
+Larry has a compelling story and a practical framework your listeners would find both encouraging and immediately actionable.
+
+Would you be open to a brief conversation to see if there's a fit? No pressure at all — just wanted to plant the seed.
+
+Grateful for what you're building at [PODCAST NAME],
+
+[YOUR NAME]
+On behalf of Larry [LAST NAME]
+[YOUR EMAIL] | [PHONE OPTIONAL]`
+  },
+  fu1:{
+    title:'Follow-Up #1',day:'Day 3 — Gentle Reminder',
+    subject:'Re: Quick thought on [PODCAST NAME]',
+    body:`Hi [HOST FIRST NAME],
+
+Just following up on my note from a few days ago — I know your inbox gets busy!
+
+I wanted to reiterate how well Larry's message aligns with what [PODCAST NAME] is already doing for your audience. The families and entrepreneurs listening to you are hungry for practical, biblical guidance on getting out of debt and living generously — and that's precisely what Larry brings.
+
+If there's a better person to reach out to about guest bookings, I'm happy to go that route. Just point me in the right direction.
+
+Would love to find a time to connect.
+
+Grateful for your work,
+
+[YOUR NAME]
+On behalf of Larry [LAST NAME]`
+  },
+  fu2:{
+    title:'Follow-Up #2',day:'Day 5 — Add Value',
+    subject:'One more thought for [PODCAST NAME]',
+    body:`Hi [HOST FIRST NAME],
+
+I wanted to share one more thought before I step back.
+
+I recently listened to your episode on [SECOND EPISODE TITLE / TOPIC] and thought of a specific angle Larry could bring that would serve your audience well: [SPECIFIC ANGLE CONNECTING LARRY'S EXPERTISE TO THAT EPISODE TOPIC].
+
+For example, Larry could speak practically to:
+• [Specific talking point tied to their recent content]
+• [Specific talking point 2]
+• [Specific talking point 3]
+
+I genuinely believe this conversation would serve your listeners. If the timing isn't right, I completely understand — but I'd love to be considered when it is.
+
+Thank you for the important work you're doing,
+
+[YOUR NAME]
+On behalf of Larry [LAST NAME]`
+  },
+  fu3:{
+    title:'Follow-Up #3 — Close the Loop',day:'Day 7 — Graceful Exit',
+    subject:'Closing the loop — [PODCAST NAME]',
+    body:`Hi [HOST FIRST NAME],
+
+I don't want to keep filling your inbox, so I'll make this my last note for now.
+
+I've genuinely enjoyed listening to [PODCAST NAME] and believe Larry's voice on biblical stewardship and debt elimination could serve your audience well. But I also understand that timing matters, and this may not be the right season.
+
+If that ever changes, I'd love to reconnect. I'll keep listening and supporting the show in the meantime.
+
+Thank you for the work you're doing — it matters,
+
+[YOUR NAME]
+On behalf of Larry [LAST NAME]
+
+P.S. — If you know another host in the biblical finance or Christian leadership space who might be a good fit, I'd be genuinely grateful for any introduction.`
+  }
+};
+
+function showEmail(key, btn){
+  const e=EMAILS[key];
+  document.getElementById('ecard').innerHTML=`
+    <h3>${e.title}</h3><p class="sub">${e.day}</p>
+    <span class="field-lbl">Subject Line</span>
+    <div class="subj-box">${e.subject}</div>
+    <span class="field-lbl">Email Body — Replace all [BRACKETS] before sending</span>
+    <div class="body-box">${e.body.replace(/\[([^\]]+)\]/g,'<span class="ph">[$1]</span>')}</div>
+    <div class="copy-row">
+      <button class="btn" onclick="copyEmail('${key}')">Copy Email Body</button>
+      <span class="copied" id="copied-${key}">✓ Copied!</span>
+    </div>`;
+  document.querySelectorAll('.email-menu button').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+}
+function copyEmail(key){
+  navigator.clipboard.writeText(EMAILS[key].body).then(()=>{
+    const el=document.getElementById('copied-'+key);
+    if(el){el.style.display='inline';setTimeout(()=>el.style.display='none',2200);}
+  });
+}
+
+// ===== TABS =====
+function showTab(id,btn){
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(btn)btn.classList.add('active');
+}
+
+// ===== INIT =====
+async function init(){
+  LEADS=await loadLeads();
+  renderTable();
+  showEmail('initial',document.querySelector('.email-menu button'));
+}
+init();
+</script>
+</body>
+</html>
